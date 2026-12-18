@@ -24,7 +24,7 @@ export const CHAPTERS: CollectionChapter[] = [
     tagline: 'Tactile cotton paper, tiny envelopes & satin bows',
     editorialNote:
       'Folded by hand, sealed with miniature hearts, and written to be kept inside a drawer for years.',
-    heroImage: '/images/envelope-card.jpg',
+    heroImage: './images/envelope-card.jpg',
   },
   {
     id: 'memory-books',
@@ -33,7 +33,7 @@ export const CHAPTERS: CollectionChapter[] = [
     tagline: 'Scrapbooks & keepsakes bound with crimson ribbon',
     editorialNote:
       'Every polaroid, handwritten margin note, and ticket stub deserves a home bound in kraft and satin.',
-    heroImage: '/images/memory-book.jpg',
+    heroImage: './images/memory-book.jpg',
   },
   {
     id: 'diy-surprises',
@@ -42,7 +42,7 @@ export const CHAPTERS: CollectionChapter[] = [
     tagline: 'Personalized keepsake boxes & craft creations',
     editorialNote:
       'Curated DIY surprises with wooden heart cutouts, wax seals, and custom notes ready to assemble with love.',
-    heroImage: '/images/diy-surprise-box.jpg',
+    heroImage: './images/diy-surprise-box.jpg',
   },
 ];
 
@@ -64,7 +64,7 @@ export const PRODUCTS: Product[] = [
       'Textured cotton card holding four tiny crimson envelopes, each sealed with a crisp white heart and space for secret notes.',
     fullDescription:
       'Inspired by classic love letters, this handmade card features four miniature crimson envelopes mounted on heavy cream cotton cardstock. Each tiny envelope opens to reveal a blank keepsake slip for your own handwritten promises, inside jokes, or reasons why they matter.',
-    images: ['/images/envelope-card.jpg', '/images/editorial-studio.jpg'],
+    images: ['./images/envelope-card.jpg', './images/editorial-studio.jpg'],
     variants: [
       { id: 'crimson-cream', label: 'Crimson & Cream', colorHex: '#A62639' },
       { id: 'blush-ivory', label: 'Blush & Ivory', colorHex: '#E8B4B8', priceDelta: 0 },
@@ -87,7 +87,7 @@ export const PRODUCTS: Product[] = [
       'A sweet handmade pink gingham card finished with a hand-tied crimson satin ribbon bow and custom "for you" lettering.',
     fullDescription:
       'Playful, warm, and unmistakably handmade. Printed and layered on pastel pink gingham stock, this card is topped with a real crimson satin ribbon bow and hand-lettered ink accents. Ideal for birthdays, anniversaries, or "just because" moments.',
-    images: ['/images/gingham-bow-card.jpg', '/images/editorial-studio.jpg'],
+    images: ['./images/gingham-bow-card.jpg', './images/editorial-studio.jpg'],
     variants: [
       { id: 'pink-crimson', label: 'Pink Gingham', colorHex: '#F2B8C6' },
       { id: 'peach-satin', label: 'Soft Peach', colorHex: '#F4C9B8' },
@@ -109,7 +109,7 @@ export const PRODUCTS: Product[] = [
       'Hand-bound black and kraft memory album tied with a crimson satin bow, miniature heart bunting, and polaroid corners.',
     fullDescription:
       'Our signature keepsake scrapbook designed to hold your favourite polaroids, handwritten letters, and milestones. Bound with thick black archival pages, kraft accents, miniature heart bunting, and a lush crimson satin ribbon closure.',
-    images: ['/images/memory-book.jpg', '/images/editorial-studio.jpg'],
+    images: ['./images/memory-book.jpg', './images/editorial-studio.jpg'],
     variants: [
       { id: '12-pages', label: '12 Pages (Classic)', colorHex: '#2B2322' },
       { id: '20-pages', label: '20 Pages (Deluxe)', colorHex: '#A62639', priceDelta: 250 },
@@ -131,7 +131,7 @@ export const PRODUCTS: Product[] = [
       'Nostalgic grid-paper card crafted for sisters and best friends, featuring layered polaroid frames and heartfelt calligraphy.',
     fullDescription:
       'Crafted on warm aesthetic grid paper with layered photo mounts, delicate washi accents, and personalized title lettering. A thoughtful handmade tribute for a sister’s birthday or milestone.',
-    images: ['/images/gingham-bow-card.jpg', '/images/memory-book.jpg'],
+    images: ['./images/gingham-bow-card.jpg', './images/memory-book.jpg'],
     variants: [
       { id: 'sister-edition', label: 'Sister Edition', colorHex: '#E8B4B8' },
       { id: 'bestie-edition', label: 'Best Friend Edition', colorHex: '#C59B5F' },
@@ -152,7 +152,7 @@ export const PRODUCTS: Product[] = [
       'A kraft & blush keepsake box filled with wooden heart cutouts, folded love-letter envelopes, jute twine, and gold-foil seals.',
     fullDescription:
       'For the ones who love adding their own personal touch. This curated DIY surprise box arrives with pre-cut kraft & blush envelopes, miniature wooden heart tokens, natural jute twine, and gold-foil stickers so you can assemble a one-of-a-kind gift.',
-    images: ['/images/diy-surprise-box.jpg', '/images/editorial-studio.jpg'],
+    images: ['./images/diy-surprise-box.jpg', './images/editorial-studio.jpg'],
     variants: [
       { id: 'blush-kraft', label: 'Blush & Kraft', colorHex: '#E8B4B8' },
       { id: 'crimson-gold', label: 'Crimson & Gold', colorHex: '#A62639', priceDelta: 100 },
@@ -174,7 +174,7 @@ export const PRODUCTS: Product[] = [
       'Three hand-torn cotton letter sheets paired with kraft envelopes and botanical crimson & gold wax seals.',
     fullDescription:
       'Slow down and write something unforgettable. Includes three sheets of textured deckle-edge cotton paper, matching kraft envelopes, and three ready-to-stick botanical wax seals poured by hand in crimson and antique gold.',
-    images: ['/images/editorial-studio.jpg', '/images/envelope-card.jpg'],
+    images: ['./images/editorial-studio.jpg', './images/envelope-card.jpg'],
     variants: [
       { id: 'crimson-seal', label: 'Crimson Wax Seal', colorHex: '#A62639' },
       { id: 'antique-gold', label: 'Antique Gold Seal', colorHex: '#C59B5F' },
