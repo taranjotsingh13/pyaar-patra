@@ -11,8 +11,7 @@ export interface Product {
   chapterId: string;
   name: string;
   subtitle: string;
-  price: number; // In INR (₹) — placeholder pricing until final catalog prices are set
-  isPlaceholderPrice?: boolean;
+  price: number; // In INR (₹)
   shortDescription: string;
   fullDescription: string;
   images: string[];

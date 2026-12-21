@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { CartItem, OrderRecord, Product, ProductVariant } from '../types/shop';
 
 const CART_STORAGE_KEY = 'pyaarpatra_bag_v1';
@@ -14,6 +14,8 @@ interface CartContextValue {
   shippingFee: number;
   total: number;
   lastOrder: OrderRecord | null;
+  lastAnnouncement: string;
+  bagPulseKey: number;
   addToCart: (product: Product, variant: ProductVariant, quantity?: number, customNote?: string) => void;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
@@ -24,15 +26,31 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function loadStoredCart(): CartItem[] {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is CartItem =>
+        Boolean(item) &&
+        typeof item.key === 'string' &&
+        typeof item.quantity === 'number' &&
+        item.quantity > 0 &&
+        Boolean(item.product?.id) &&
+        typeof item.product?.price === 'number' &&
+        Boolean(item.variant?.id)
+    );
+  } catch {
+    return [];
+  }
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const raw = localStorage.getItem(CART_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [items, setItems] = useState<CartItem[]>(loadStoredCart);
+  const [lastAnnouncement, setLastAnnouncement] = useState('');
+  const [bagPulseKey, setBagPulseKey] = useState(0);
 
   const [lastOrder, setLastOrder] = useState<OrderRecord | null>(() => {
     try {
@@ -51,70 +69,80 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [items]);
 
-  const addToCart = (
-    product: Product,
-    variant: ProductVariant,
-    quantity = 1,
-    customNote?: string
-  ) => {
-    const cleanNote = customNote?.trim() || '';
-    const key = `${product.id}__${variant.id}__${cleanNote}`;
+  const addToCart = useCallback(
+    (product: Product, variant: ProductVariant, quantity = 1, customNote?: string) => {
+      const safeQty = Math.max(1, Math.floor(quantity));
+      const cleanNote = customNote?.trim() || '';
+      const key = `${product.id}__${variant.id}__${cleanNote}`;
 
+      setItems((prev) => {
+        const existing = prev.find((i) => i.key === key);
+        if (existing) {
+          return prev.map((i) =>
+            i.key === key ? { ...i, quantity: i.quantity + safeQty } : i
+          );
+        }
+        return [
+          ...prev,
+          {
+            key,
+            product,
+            variant,
+            quantity: safeQty,
+            customNote: cleanNote || undefined,
+          },
+        ];
+      });
+      setBagPulseKey((k) => k + 1);
+      setLastAnnouncement(`Added ${safeQty} ${product.name} (${variant.label}) to your shopping bag.`);
+    },
+    []
+  );
+
+  const removeItem = useCallback((key: string) => {
     setItems((prev) => {
-      const existing = prev.find((i) => i.key === key);
-      if (existing) {
-        return prev.map((i) =>
-          i.key === key ? { ...i, quantity: i.quantity + quantity } : i
-        );
+      const target = prev.find((item) => item.key === key);
+      if (target) {
+        setLastAnnouncement(`Removed ${target.product.name} from your shopping bag.`);
       }
-      return [
-        ...prev,
-        {
-          key,
-          product,
-          variant,
-          quantity,
-          customNote: cleanNote || undefined,
-        },
-      ];
+      return prev.filter((item) => item.key !== key);
     });
-  };
+  }, []);
 
-  const updateQuantity = (key: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeItem(key);
-      return;
-    }
-    setItems((prev) =>
-      prev.map((item) => (item.key === key ? { ...item, quantity } : item))
-    );
-  };
+  const updateQuantity = useCallback(
+    (key: string, quantity: number) => {
+      if (quantity <= 0) {
+        removeItem(key);
+        return;
+      }
+      setItems((prev) =>
+        prev.map((item) => (item.key === key ? { ...item, quantity } : item))
+      );
+    },
+    [removeItem]
+  );
 
-  const removeItem = (key: string) => {
-    setItems((prev) => prev.filter((item) => item.key !== key));
-  };
-
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setItems([]);
-  };
+  }, []);
 
-  const saveOrder = (order: OrderRecord) => {
+  const saveOrder = useCallback((order: OrderRecord) => {
     setLastOrder(order);
     try {
       localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(order));
     } catch {
       // ignore
     }
-  };
+  }, []);
 
-  const clearLastOrder = () => {
+  const clearLastOrder = useCallback(() => {
     setLastOrder(null);
     try {
       localStorage.removeItem(ORDERS_STORAGE_KEY);
     } catch {
       // ignore
     }
-  };
+  }, []);
 
   const { totalCount, subtotal, shippingFee, total } = useMemo(() => {
     const count = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -131,26 +159,42 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [items]);
 
-  return (
-    <CartContext.Provider
-      value={{
-        items,
-        totalCount,
-        subtotal,
-        shippingFee,
-        total,
-        lastOrder,
-        addToCart,
-        updateQuantity,
-        removeItem,
-        clearCart,
-        saveOrder,
-        clearLastOrder,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+  const value = useMemo<CartContextValue>(
+    () => ({
+      items,
+      totalCount,
+      subtotal,
+      shippingFee,
+      total,
+      lastOrder,
+      lastAnnouncement,
+      bagPulseKey,
+      addToCart,
+      updateQuantity,
+      removeItem,
+      clearCart,
+      saveOrder,
+      clearLastOrder,
+    }),
+    [
+      items,
+      totalCount,
+      subtotal,
+      shippingFee,
+      total,
+      lastOrder,
+      lastAnnouncement,
+      bagPulseKey,
+      addToCart,
+      updateQuantity,
+      removeItem,
+      clearCart,
+      saveOrder,
+      clearLastOrder,
+    ]
   );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };
 
 export function useCart(): CartContextValue {

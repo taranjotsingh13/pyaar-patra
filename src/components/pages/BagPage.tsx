@@ -1,8 +1,10 @@
 import React from 'react';
-import { Minus, Plus, ShoppingBag, Trash2, ArrowRight } from 'lucide-react';
-import { BookPageWrapper, stopFlipProps } from './BookPageWrapper';
+import { Minus, Plus, ShoppingBag, Trash2, ArrowRight, Truck } from 'lucide-react';
+import { BookPageWrapper } from './BookPageWrapper';
+import { stopFlipProps } from '../../utils/flipUtils';
 import {
   FREE_SHIPPING_THRESHOLD,
+  STANDARD_SHIPPING_INR,
   useCart,
 } from '../../context/CartContext';
 import { formatINR } from '../../data/catalog';
@@ -20,42 +22,68 @@ export const BagPage: React.FC<BagPageProps> = ({
   onGoToCheckout,
   onContinueBrowsing,
 }) => {
-  const { items, subtotal, shippingFee, total, updateQuantity, removeItem } = useCart();
+  const { items, totalCount, subtotal, shippingFee, total, updateQuantity, removeItem } = useCart();
 
   const amountForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const freeShippingProgress = Math.min(
+    100,
+    Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100)
+  );
 
   return (
-    <BookPageWrapper pageNumber={pageNumber} side={side} chapterLabel="Shopping Bag" warm>
-      <div className="h-full flex flex-col justify-between">
+    <BookPageWrapper pageNumber={pageNumber} side={side} chapterLabel="Shopping Bag" warm scrollable>
+      <div className="min-h-full flex flex-col justify-between gap-2">
         <div>
           <div className="flex items-center justify-between">
             <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#3A2320]">
               Your Bag
             </h2>
-            <span className="text-xs text-[#684944]">
-              {items.reduce((s, i) => s + i.quantity, 0)} item(s)
+            <span className="text-xs font-medium text-[#684944]">
+              {totalCount} {totalCount === 1 ? 'item' : 'items'}
             </span>
           </div>
 
-          {/* Free shipping progress */}
-          {items.length > 0 && (
-            <div className="mt-2 px-3 py-1.5 rounded-lg bg-white/65 border border-[#3A2320]/10 text-[11px] text-[#5C3A35]">
-              {amountForFreeShipping > 0 ? (
-                <span>
-                  Add <strong className="text-[#A62639]">{formatINR(amountForFreeShipping)}</strong>{' '}
-                  more for free shipping across India
-                </span>
-              ) : (
-                <span className="text-[#2E6F40] font-medium">
-                  ✓ You unlocked complimentary shipping across India!
-                </span>
-              )}
+          {/* Shipping policy & progress indicator */}
+          <div className="mt-2 px-3 py-2 rounded-lg bg-white/75 border border-[#3A2320]/10 text-xs text-[#5C3A35]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Truck className="w-3.5 h-3.5 text-[#A62639] shrink-0" />
+                {items.length === 0 ? (
+                  <span>Free shipping on orders above {formatINR(FREE_SHIPPING_THRESHOLD)}</span>
+                ) : amountForFreeShipping > 0 ? (
+                  <span>
+                    Add <strong className="text-[#A62639]">{formatINR(amountForFreeShipping)}</strong>{' '}
+                    for free shipping
+                  </span>
+                ) : (
+                  <span className="text-[#2E6F40] font-semibold">
+                    ✓ Free shipping unlocked!
+                  </span>
+                )}
+              </span>
+              <span className="text-[11px] text-[#684944] shrink-0">
+                Flat {formatINR(STANDARD_SHIPPING_INR)}
+              </span>
             </div>
-          )}
+            {items.length > 0 && (
+              <div className="mt-1.5 w-full h-1.5 rounded-full bg-[#3A2320]/10 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    amountForFreeShipping === 0 ? 'bg-[#2E6F40]' : 'bg-[#A62639]'
+                  }`}
+                  style={{ width: `${freeShippingProgress}%` }}
+                />
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Cart Items List — no scroll inside book page */}
-        <div className="flex-1 min-h-0 overflow-hidden my-2 space-y-2" {...stopFlipProps}>
+        {/* Cart Items List */}
+        <div
+          className="flex-1 min-h-0 my-1 space-y-2"
+          data-no-flip="true"
+          {...stopFlipProps}
+        >
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-6">
               <div className="w-12 h-12 rounded-full bg-[#A62639]/10 flex items-center justify-center text-[#A62639] mb-3">
@@ -64,13 +92,13 @@ export const BagPage: React.FC<BagPageProps> = ({
               <p className="font-editorial text-lg font-semibold text-[#3A2320]">
                 Your passport bag is empty
               </p>
-              <p className="text-xs text-[#684944] mt-1 max-w-[220px]">
+              <p className="text-xs text-[#684944] mt-1 max-w-[230px] leading-relaxed">
                 Flip back through our chapters to add handmade cards, memory books, or DIY kits.
               </p>
               <button
                 type="button"
                 onClick={onContinueBrowsing}
-                className="mt-4 px-4 py-2 rounded-full bg-[#3A2320] text-[#FAF5EE] text-xs font-medium hover:bg-[#A62639] transition cursor-pointer"
+                className="mt-4 px-5 py-2.5 rounded-full bg-[#3A2320] text-[#FAF5EE] text-xs font-medium hover:bg-[#A62639] transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
               >
                 Explore Chapters
               </button>
@@ -81,7 +109,7 @@ export const BagPage: React.FC<BagPageProps> = ({
               return (
                 <div
                   key={item.key}
-                  className="flex gap-2.5 p-2.5 rounded-xl bg-white/75 border border-[#3A2320]/10 shadow-2xs"
+                  className="flex gap-2.5 p-2.5 rounded-xl bg-white/80 border border-[#3A2320]/10 shadow-2xs"
                 >
                   <img
                     src={item.product.images[0]}
@@ -97,14 +125,17 @@ export const BagPage: React.FC<BagPageProps> = ({
                         type="button"
                         onClick={() => removeItem(item.key)}
                         aria-label={`Remove ${item.product.name}`}
-                        className="text-[#684944] hover:text-[#A62639] p-0.5 cursor-pointer"
+                        className="text-[#684944] hover:text-[#A62639] p-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#A62639]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <p className="text-[10px] text-[#684944]">{item.variant.label}</p>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#684944]">
+                      <span className="truncate">{item.variant.label}</span>
+                      <span className="shrink-0">{formatINR(unitPrice)} each</span>
+                    </div>
                     {item.customNote && (
-                      <p className="text-[10px] italic text-[#A62639] truncate mt-0.5">
+                      <p className="text-[11px] italic text-[#A62639] truncate mt-0.5">
                         Note: “{item.customNote}”
                       </p>
                     )}
@@ -114,8 +145,8 @@ export const BagPage: React.FC<BagPageProps> = ({
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.key, item.quantity - 1)}
-                          aria-label="Decrease quantity"
-                          className="p-1 text-[#3A2320] hover:text-[#A62639] cursor-pointer"
+                          aria-label={`Decrease quantity of ${item.product.name}`}
+                          className="p-1.5 text-[#3A2320] hover:text-[#A62639] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#A62639]"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
@@ -123,8 +154,8 @@ export const BagPage: React.FC<BagPageProps> = ({
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.key, item.quantity + 1)}
-                          aria-label="Increase quantity"
-                          className="p-1 text-[#3A2320] hover:text-[#A62639] cursor-pointer"
+                          aria-label={`Increase quantity of ${item.product.name}`}
+                          className="p-1.5 text-[#3A2320] hover:text-[#A62639] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#A62639]"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
@@ -142,14 +173,14 @@ export const BagPage: React.FC<BagPageProps> = ({
 
         {/* Order Summary */}
         {items.length > 0 && (
-          <div className="pt-2.5 border-t border-[#3A2320]/12 space-y-1.5" {...stopFlipProps}>
+          <div className="pt-2.5 border-t border-[#3A2320]/12 space-y-1.5 shrink-0" {...stopFlipProps}>
             <div className="flex justify-between text-xs text-[#5C3A35]">
               <span>Subtotal</span>
               <span>{formatINR(subtotal)}</span>
             </div>
             <div className="flex justify-between text-xs text-[#5C3A35]">
-              <span>Shipping (India)</span>
-              <span>{shippingFee === 0 ? 'Complimentary' : formatINR(shippingFee)}</span>
+              <span>Shipping (Flat ₹79 • Free above ₹999)</span>
+              <span>{shippingFee === 0 ? 'Free' : formatINR(shippingFee)}</span>
             </div>
             <div className="flex justify-between text-sm font-bold text-[#3A2320] pt-1 border-t border-[#3A2320]/10">
               <span>Order Total</span>
@@ -159,14 +190,11 @@ export const BagPage: React.FC<BagPageProps> = ({
             <button
               type="button"
               onClick={onGoToCheckout}
-              className="mt-2 w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#A62639] hover:bg-[#8C1D2D] text-[#FAF5EE] text-xs font-semibold transition cursor-pointer shadow-xs sm:hidden"
+              className="mt-2 w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#A62639] hover:bg-[#8C1D2D] text-[#FAF5EE] text-xs font-semibold transition cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
             >
               <span>Proceed to Checkout</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-            <p className="hidden sm:block text-[10px] text-center text-[#684944] pt-0.5">
-              Complete your shipping details on the right page →
-            </p>
           </div>
         )}
       </div>

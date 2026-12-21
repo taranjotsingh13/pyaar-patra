@@ -16,7 +16,7 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({ onOpenBook }) => {
     setIsOpening(true);
     setTimeout(() => {
       onOpenBook();
-    }, 650);
+    }, 560);
   };
 
   return (
@@ -29,20 +29,28 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({ onOpenBook }) => {
 
       {/* Closed Luxury Passport Book */}
       <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.96 }}
+        initial={{ opacity: 0, y: 16, scale: 0.96 }}
         animate={
           isOpening
             ? {
-                rotateY: -28,
+                rotateY: -36,
                 scale: 1.04,
                 opacity: 0,
-                transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+                transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
               }
-            : { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } }
+            : { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } }
         }
-        style={{ perspective: 1400, transformOrigin: 'left center' }}
+        style={{ perspective: 1500, transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
         className="relative z-10 w-full max-w-[390px] sm:max-w-[430px]"
       >
+        {/* Subtle inner paper shadow revealed during opening */}
+        <div
+          aria-hidden="true"
+          className={`absolute inset-y-2 left-2 right-0 rounded-r-2xl bg-[#FAF5EE] shadow-inner transition-opacity duration-500 ${
+            isOpening ? 'opacity-90' : 'opacity-0'
+          }`}
+        />
+
         {/* Realistic stacked page edges on the right */}
         <div
           aria-hidden="true"
@@ -73,7 +81,7 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({ onOpenBook }) => {
             <span className="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-[#D4AF37]/70" />
             <span className="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-[#D4AF37]/70" />
 
-            <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#E6C79C] font-medium mb-4">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-[#E6C79C] font-medium mb-4">
               Digital Shopping Passport
             </p>
 
@@ -96,7 +104,7 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({ onOpenBook }) => {
             <p className="font-editorial italic text-base sm:text-lg text-[#F5E6D3]/90">
               “Discover Something Special”
             </p>
-            <p className="text-xs text-[#E6C79C]/80 mt-1.5 max-w-[260px] leading-relaxed">
+            <p className="text-xs text-[#E6C79C]/85 mt-1.5 max-w-[260px] leading-relaxed">
               Cards, memory books &amp; personalized surprises crafted with love.
             </p>
 
@@ -104,16 +112,17 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({ onOpenBook }) => {
             <motion.button
               type="button"
               onClick={handleOpen}
+              disabled={isOpening}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="mt-5 sm:mt-7 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E6C79C] via-[#F2D9B3] to-[#DFB985] text-[#3A2320] font-semibold text-sm tracking-wide shadow-[0_10px_25px_rgba(0,0,0,0.3)] hover:brightness-105 transition cursor-pointer"
+              className="mt-5 sm:mt-7 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E6C79C] via-[#F2D9B3] to-[#DFB985] text-[#3A2320] font-semibold text-sm tracking-wide shadow-[0_10px_25px_rgba(0,0,0,0.3)] hover:brightness-105 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDF6EC]"
             >
               <BookOpen className="w-4 h-4 text-[#8C1D2D]" />
-              <span>Open Your Book</span>
+              <span>{isOpening ? 'Opening Passport…' : 'Open Your Book'}</span>
               <Sparkles className="w-3.5 h-3.5 text-[#8C1D2D]" />
             </motion.button>
 
-            <div className="mt-5 flex items-center gap-1.5 text-[11px] text-[#E6C79C]/75">
+            <div className="mt-5 flex items-center gap-1.5 text-xs text-[#E6C79C]/80">
               <InstagramIcon className="w-3.5 h-3.5" />
               <span>{BRAND_INFO.handle}</span>
               <span>•</span>

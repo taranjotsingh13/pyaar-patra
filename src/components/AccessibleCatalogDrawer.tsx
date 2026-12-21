@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, ShoppingBag, X } from 'lucide-react';
+import { BookOpen, Check, ShoppingBag, X } from 'lucide-react';
 import { CHAPTERS, PRODUCTS, formatINR } from '../data/catalog';
 import type { Product, ProductVariant } from '../types/shop';
 import { useCart } from '../context/CartContext';
@@ -22,7 +22,34 @@ export const AccessibleCatalogDrawer: React.FC<AccessibleCatalogDrawerProps> = (
   productPageMap,
   bagPageIndex,
 }) => {
-  const { addToCart } = useCart();
+  const { addToCart, totalCount } = useCart();
+  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [open, onClose]);
+
+  const handleQuickAdd = (product: Product) => {
+    addToCart(product, product.variants[0], 1);
+    setRecentlyAddedId(product.id);
+    setTimeout(() => {
+      setRecentlyAddedId((prev) => (prev === product.id ? null : prev));
+    }, 1200);
+  };
 
   return (
     <AnimatePresence>
@@ -40,12 +67,14 @@ export const AccessibleCatalogDrawer: React.FC<AccessibleCatalogDrawerProps> = (
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            aria-label="Accessible Catalogue Index"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quick Index — All Handmade Creations"
             className="paper-surface w-full max-w-md h-full flex flex-col shadow-2xl border-l border-[#3A2320]/15"
           >
             <div className="px-5 py-4 border-b border-[#3A2320]/10 flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.22em] text-[#A62639] font-semibold">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#A62639] font-semibold">
                   Quick Index
                 </p>
                 <h2 className="font-editorial text-2xl font-semibold text-[#3A2320]">
@@ -53,10 +82,11 @@ export const AccessibleCatalogDrawer: React.FC<AccessibleCatalogDrawerProps> = (
                 </h2>
               </div>
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Close catalogue index"
-                className="p-2 rounded-full hover:bg-[#3A2320]/10 text-[#3A2320] cursor-pointer"
+                className="p-2 rounded-full hover:bg-[#3A2320]/10 text-[#3A2320] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -71,80 +101,94 @@ export const AccessibleCatalogDrawer: React.FC<AccessibleCatalogDrawerProps> = (
                       Chapter {chapter.romanNumeral}: {chapter.title}
                     </h3>
                     <div className="space-y-3">
-                      {chapterProducts.map((product) => (
-                        <div
-                          key={product.id}
-                          className="flex gap-3 p-2.5 rounded-xl bg-white/75 border border-[#3A2320]/10"
-                        >
-                          <img
-                            src={product.images[0]}
-                            alt={product.name}
-                            className="w-16 h-16 rounded-lg object-cover shrink-0"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2">
-                              <h4 className="font-editorial text-base font-semibold text-[#3A2320] truncate">
-                                {product.name}
-                              </h4>
-                              <span className="text-xs font-bold text-[#A62639] shrink-0">
-                                {formatINR(product.price)}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-[#684944] line-clamp-1">
-                              {product.subtitle}
-                            </p>
-                            <div className="mt-2 flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  addToCart(product, product.variants[0], 1);
-                                }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#A62639] text-[#FAF5EE] text-[10px] font-semibold hover:bg-[#8C1D2D] cursor-pointer"
-                              >
-                                <ShoppingBag className="w-3 h-3" />
-                                <span>Add</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  onClose();
-                                  onInspectProduct(product, product.variants[0]);
-                                }}
-                                className="px-2.5 py-1 rounded-full border border-[#3A2320]/20 text-[10px] font-medium text-[#3A2320] hover:bg-white cursor-pointer"
-                              >
-                                Details
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  onClose();
-                                  onJumpToPage(productPageMap[product.id] ?? 2);
-                                }}
-                                className="ml-auto inline-flex items-center gap-1 text-[10px] text-[#684944] hover:text-[#A62639] cursor-pointer"
-                              >
-                                <BookOpen className="w-3 h-3" />
-                                <span>Turn to page</span>
-                              </button>
+                      {chapterProducts.map((product) => {
+                        const isAdded = recentlyAddedId === product.id;
+                        return (
+                          <div
+                            key={product.id}
+                            className="flex gap-3 p-3 rounded-xl bg-white/80 border border-[#3A2320]/10"
+                          >
+                            <img
+                              src={product.images[0]}
+                              alt={product.name}
+                              className="w-16 h-16 rounded-lg object-cover shrink-0"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <h4 className="font-editorial text-base font-semibold text-[#3A2320] truncate">
+                                  {product.name}
+                                </h4>
+                                <span className="text-xs font-bold text-[#A62639] shrink-0">
+                                  {formatINR(product.price)}
+                                </span>
+                              </div>
+                              <p className="text-xs text-[#684944] line-clamp-1">
+                                {product.subtitle}
+                              </p>
+                              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleQuickAdd(product)}
+                                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639] ${
+                                    isAdded
+                                      ? 'bg-[#2E6F40] text-white'
+                                      : 'bg-[#A62639] text-[#FAF5EE] hover:bg-[#8C1D2D]'
+                                  }`}
+                                >
+                                  {isAdded ? (
+                                    <>
+                                      <Check className="w-3 h-3" />
+                                      <span>Added</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ShoppingBag className="w-3 h-3" />
+                                      <span>Add</span>
+                                    </>
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    onClose();
+                                    onInspectProduct(product, product.variants[0]);
+                                  }}
+                                  className="px-3 py-1.5 rounded-full border border-[#3A2320]/20 text-xs font-medium text-[#3A2320] hover:bg-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
+                                >
+                                  View Details
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    onClose();
+                                    onJumpToPage(productPageMap[product.id] ?? 2);
+                                  }}
+                                  className="ml-auto inline-flex items-center gap-1 text-xs text-[#684944] hover:text-[#A62639] cursor-pointer py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
+                                >
+                                  <BookOpen className="w-3.5 h-3.5" />
+                                  <span>Turn to page</span>
+                                </button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </section>
                 );
               })}
             </div>
 
-            <div className="p-4 border-t border-[#3A2320]/10 bg-white/60">
+            <div className="p-4 border-t border-[#3A2320]/10 bg-white/70">
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   onJumpToPage(bagPageIndex);
                 }}
-                className="w-full py-2.5 px-4 rounded-full bg-[#3A2320] hover:bg-[#A62639] text-[#FAF5EE] text-xs font-semibold transition cursor-pointer"
+                className="w-full py-3 px-4 rounded-full bg-[#3A2320] hover:bg-[#A62639] text-[#FAF5EE] text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
               >
-                Open Shopping Bag &amp; Checkout
+                Open Shopping Bag &amp; Checkout ({totalCount})
               </button>
             </div>
           </motion.aside>

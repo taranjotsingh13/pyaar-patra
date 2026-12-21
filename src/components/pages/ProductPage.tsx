@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Eye, ShoppingBag } from 'lucide-react';
-import { BookPageWrapper, stopFlipProps } from './BookPageWrapper';
+import { BookPageWrapper } from './BookPageWrapper';
+import { stopFlipProps } from '../../utils/flipUtils';
 import type { Product, ProductVariant } from '../../types/shop';
 import { formatINR } from '../../data/catalog';
 import { useCart } from '../../context/CartContext';
@@ -34,13 +35,15 @@ export const ProductPage: React.FC<ProductPageProps> = ({
 
   return (
     <BookPageWrapper pageNumber={pageNumber} side={side} chapterLabel={chapterTitle}>
-      <div className="h-full flex flex-col justify-between">
-        {/* Large Editorial Product Photo */}
-        <div
+      <article className="h-full flex flex-col justify-between">
+        {/* Large Editorial Product Photo (single button, no nested interactive elements) */}
+        <button
+          type="button"
           data-no-flip="true"
-          className="relative rounded-xl overflow-hidden border border-[#3A2320]/12 shadow-sm h-[155px] sm:h-[185px] w-full shrink-0 bg-[#E9DEC9] group cursor-pointer"
           {...stopFlipProps}
           onClick={() => onInspectProduct(product, selectedVariant)}
+          aria-label={`View details for ${product.name}`}
+          className="relative rounded-xl overflow-hidden border border-[#3A2320]/12 shadow-sm h-[145px] sm:h-[180px] w-full shrink-0 bg-[#E9DEC9] group cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
         >
           <img
             src={product.images[0]}
@@ -48,53 +51,43 @@ export const ProductPage: React.FC<ProductPageProps> = ({
             className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
           />
           {product.badge && (
-            <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#FAF5EE]/95 text-[#A62639] text-[10px] font-semibold uppercase tracking-wider shadow-xs">
+            <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#FAF5EE]/95 text-[#A62639] text-[11px] font-semibold uppercase tracking-wider shadow-xs">
               {product.badge}
             </span>
           )}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onInspectProduct(product, selectedVariant);
-            }}
-            className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#3A2320]/80 text-[#FAF5EE] text-[10px] font-medium backdrop-blur-xs hover:bg-[#A62639] transition cursor-pointer"
-          >
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#3A2320]/85 text-[#FAF5EE] text-[11px] font-medium backdrop-blur-xs group-hover:bg-[#A62639] transition">
             <Eye className="w-3 h-3" />
-            <span>Details</span>
-          </button>
-        </div>
+            <span>View Details</span>
+          </span>
+        </button>
 
         {/* Title & Price */}
         <div className="mt-1.5">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3 className="font-editorial text-lg sm:text-xl font-semibold text-[#3A2320] leading-tight">
+            <div className="min-w-0">
+              <h3 className="font-editorial text-lg sm:text-xl font-semibold text-[#3A2320] leading-tight truncate">
                 {product.name}
               </h3>
-              <p className="text-[10.5px] text-[#684944] line-clamp-1">{product.subtitle}</p>
+              <p className="text-xs text-[#684944] line-clamp-1">{product.subtitle}</p>
             </div>
             <div className="text-right shrink-0">
               <span className="font-editorial text-lg sm:text-xl font-bold text-[#A62639]">
                 {formatINR(activePrice)}
               </span>
-              {product.isPlaceholderPrice && (
-                <p className="text-[9px] text-[#684944]/70 leading-none">Est. price</p>
-              )}
             </div>
           </div>
 
-          <p className="text-[11px] text-[#5C3A35] leading-snug mt-1 line-clamp-2">
+          <p className="text-xs text-[#5C3A35] leading-snug mt-1 line-clamp-2">
             {product.shortDescription}
           </p>
         </div>
 
         {/* Variant Pills */}
         <div className="mt-1.5" {...stopFlipProps}>
-          <p className="text-[9.5px] uppercase tracking-[0.16em] text-[#684944] mb-1">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-[#684944] mb-1">
             Style: <span className="text-[#3A2320] font-medium">{selectedVariant.label}</span>
           </p>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {product.variants.map((variant) => {
               const active = variant.id === selectedVariant.id;
               return (
@@ -102,15 +95,15 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                   key={variant.id}
                   type="button"
                   onClick={() => setSelectedVariant(variant)}
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] border transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A62639] ${
                     active
                       ? 'bg-[#3A2320] text-[#FAF5EE] border-[#3A2320]'
-                      : 'bg-white/60 text-[#3A2320] border-[#3A2320]/15 hover:border-[#A62639]/50'
+                      : 'bg-white/65 text-[#3A2320] border-[#3A2320]/15 hover:border-[#A62639]/50'
                   }`}
                 >
                   {variant.colorHex && (
                     <span
-                      className="w-2 h-2 rounded-full border border-white/50"
+                      className="w-2.5 h-2.5 rounded-full border border-white/50"
                       style={{ backgroundColor: variant.colorHex }}
                     />
                   )}
@@ -122,11 +115,11 @@ export const ProductPage: React.FC<ProductPageProps> = ({
         </div>
 
         {/* Action Buttons — inset slightly from bottom-right corner curl zone */}
-        <div className="mt-2 mb-1.5 pr-3 flex items-center gap-2 shrink-0" {...stopFlipProps}>
+        <div className="mt-2 mb-1 pr-3 flex items-center gap-2 shrink-0" {...stopFlipProps}>
           <button
             type="button"
             onClick={handleAdd}
-            className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 sm:py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer shadow-xs ${
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-semibold transition cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639] ${
               justAdded
                 ? 'bg-[#2E6F40] text-white'
                 : 'bg-[#A62639] hover:bg-[#8C1D2D] text-[#FAF5EE]'
@@ -148,12 +141,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({
           <button
             type="button"
             onClick={() => onInspectProduct(product, selectedVariant)}
-            className="px-4 py-2.5 sm:py-2 rounded-full border border-[#3A2320]/25 bg-white/75 hover:bg-white text-[#3A2320] text-xs font-medium transition cursor-pointer"
+            className="px-4 py-2.5 rounded-full border border-[#3A2320]/25 bg-white/80 hover:bg-white text-[#3A2320] text-xs font-medium transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
           >
-            Inspect
+            View Details
           </button>
         </div>
-      </div>
+      </article>
     </BookPageWrapper>
   );
 };

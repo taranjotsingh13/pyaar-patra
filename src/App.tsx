@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CartProvider } from './context/CartContext';
 import { CoverScreen } from './components/CoverScreen';
 import { PassportBook } from './components/PassportBook';
@@ -15,12 +16,11 @@ export function App() {
   } | null>(null);
   const [catalogOpen, setCatalogOpen] = useState(false);
 
-  const bookHelpersRef = useRef<{
-    jumpToPage: (pageIdx: number) => void;
+  const jumpToPageFnRef = useRef<(pageIdx: number) => void>(() => {});
+  const [bookNavInfo, setBookNavInfo] = useState<{
     bagPageIndex: number;
     productPageMap: Record<string, number>;
   }>({
-    jumpToPage: () => {},
     bagPageIndex: 0,
     productPageMap: {},
   });
@@ -31,12 +31,17 @@ export function App() {
       bagPageIndex: number;
       productPageMap: Record<string, number>;
     }) => {
-      bookHelpersRef.current = helpers;
+      jumpToPageFnRef.current = helpers.jumpToPage;
+      setBookNavInfo({
+        bagPageIndex: helpers.bagPageIndex,
+        productPageMap: helpers.productPageMap,
+      });
     },
     []
   );
 
   const handleReturnToCover = useCallback(() => {
+    soundEngine.playPageFlip();
     setBookOpened(false);
   }, []);
 
@@ -50,21 +55,44 @@ export function App() {
   }, []);
 
   const handleBuyNowFromModal = useCallback(() => {
-    bookHelpersRef.current.jumpToPage(bookHelpersRef.current.bagPageIndex);
+    jumpToPageFnRef.current(bookNavInfo.bagPageIndex);
+  }, [bookNavInfo.bagPageIndex]);
+
+  const handleJumpToPage = useCallback((idx: number) => {
+    jumpToPageFnRef.current(idx);
   }, []);
 
   return (
     <CartProvider>
-      {!bookOpened ? (
-        <CoverScreen onOpenBook={handleOpenBook} />
-      ) : (
-        <PassportBook
-          onReturnToCover={handleReturnToCover}
-          onInspectProduct={handleInspectProduct}
-          onOpenCatalogIndex={() => setCatalogOpen(true)}
-          registerJumpHelpers={registerJumpHelpers}
-        />
-      )}
+      <AnimatePresence mode="wait">
+        {!bookOpened ? (
+          <motion.div
+            key="cover-screen"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <CoverScreen onOpenBook={handleOpenBook} />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="passport-book"
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96, rotateY: 10 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1400, transformOrigin: 'left center' }}
+          >
+            <PassportBook
+              onReturnToCover={handleReturnToCover}
+              onInspectProduct={handleInspectProduct}
+              onOpenCatalogIndex={() => setCatalogOpen(true)}
+              registerJumpHelpers={registerJumpHelpers}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <ProductDetailModal
         product={inspected?.product ?? null}
@@ -77,9 +105,9 @@ export function App() {
         open={catalogOpen}
         onClose={() => setCatalogOpen(false)}
         onInspectProduct={handleInspectProduct}
-        onJumpToPage={(idx) => bookHelpersRef.current.jumpToPage(idx)}
-        productPageMap={bookHelpersRef.current.productPageMap}
-        bagPageIndex={bookHelpersRef.current.bagPageIndex}
+        onJumpToPage={handleJumpToPage}
+        productPageMap={bookNavInfo.productPageMap}
+        bagPageIndex={bookNavInfo.bagPageIndex}
       />
     </CartProvider>
   );

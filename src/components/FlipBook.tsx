@@ -34,9 +34,9 @@ export const FlipBook = React.forwardRef<FlipBookApi, FlipBookProps>(
       width,
       height,
       usePortrait,
-      flippingTime = 650,
-      maxShadowOpacity = 0.42,
-      swipeDistance = 25,
+      flippingTime = 680,
+      maxShadowOpacity = 0.44,
+      swipeDistance = 24,
       onFlip,
       className = '',
       children,
@@ -46,7 +46,10 @@ export const FlipBook = React.forwardRef<FlipBookApi, FlipBookProps>(
     const containerRef = useRef<HTMLDivElement | null>(null);
     const flipInstanceRef = useRef<PageFlip | null>(null);
     const onFlipRef = useRef(onFlip);
-    onFlipRef.current = onFlip;
+
+    useEffect(() => {
+      onFlipRef.current = onFlip;
+    }, [onFlip]);
 
     const childArray = React.Children.toArray(children);
     const pageCount = childArray.length;
@@ -55,18 +58,40 @@ export const FlipBook = React.forwardRef<FlipBookApi, FlipBookProps>(
     // Create stable portal target DOM elements for each page
     const pageElements = useMemo(() => {
       if (typeof document === 'undefined') return [];
-      return Array.from({ length: pageCount }, () => {
-        const el = document.createElement('div');
-        return el;
-      });
+      return Array.from({ length: pageCount }, () => document.createElement('div'));
     }, [pageCount]);
 
     useImperativeHandle(
       ref,
       () => ({
-        flipNext: (corner = 'top') => flipInstanceRef.current?.flipNext(corner),
-        flipPrev: (corner = 'top') => flipInstanceRef.current?.flipPrev(corner),
-        flip: (page, corner = 'top') => flipInstanceRef.current?.flip(page, corner),
+        flipNext: (corner = 'top') => {
+          const flip = flipInstanceRef.current;
+          if (!flip) return;
+          flip.flipNext(corner);
+        },
+        flipPrev: (corner = 'top') => {
+          const flip = flipInstanceRef.current;
+          if (!flip) return;
+          flip.flipPrev(corner);
+        },
+        flip: (page, corner = 'top') => {
+          const flip = flipInstanceRef.current;
+          if (!flip) return;
+          const clamped = Math.max(0, Math.min(pageCount - 1, page));
+          const current = flip.getCurrentPageIndex();
+          if (current === clamped) {
+            onFlipRef.current?.(current);
+            return;
+          }
+          flip.flip(clamped, corner);
+          // Ensure React state syncs even if PageFlip settles without emitting a second flip
+          requestAnimationFrame(() => {
+            const settled = flipInstanceRef.current?.getCurrentPageIndex();
+            if (typeof settled === 'number') {
+              onFlipRef.current?.(settled);
+            }
+          });
+        },
         getCurrentPageIndex: () => flipInstanceRef.current?.getCurrentPageIndex() ?? 0,
         getPageCount: () => flipInstanceRef.current?.getPageCount() ?? pageCount,
       }),
@@ -87,10 +112,11 @@ export const FlipBook = React.forwardRef<FlipBookApi, FlipBookProps>(
       container.innerHTML = '';
       container.appendChild(host);
 
-      pageElements.forEach((el) => {
+      const elements = pageElements.map((el) => {
         el.removeAttribute('style');
         el.className = '';
         host.appendChild(el);
+        return el;
       });
 
       const flip = new PageFlip(host, {
@@ -114,16 +140,13 @@ export const FlipBook = React.forwardRef<FlipBookApi, FlipBookProps>(
         swipeDistance,
         showPageCorners: true,
         disableFlipByClick: false,
-        startPage: Math.min(prevPage, pageElements.length - 1),
+        startPage: Math.min(prevPage, elements.length - 1),
       });
 
-      flip.loadFromHTML(pageElements);
+      flip.loadFromHTML(elements);
 
       // Prevent PageFlip from hijacking clicks/touches on interactive controls
-      // (buttons, links, inputs, or [data-no-flip="true"] zones).
-      // Attaching in bubble phase on each page element ensures inputs still focus
-      // and buttons still receive click events, while stopping propagation
-      // before the event bubbles up to `.stf__block`.
+      // or scrollable regions inside a book page.
       const stopIfInteractive = (e: Event) => {
         const target = e.target as HTMLElement | null;
         if (
@@ -135,29 +158,47 @@ export const FlipBook = React.forwardRef<FlipBookApi, FlipBookProps>(
         }
       };
 
-      pageElements.forEach((el) => {
+      elements.forEach((el) => {
         el.addEventListener('mousedown', stopIfInteractive);
         el.addEventListener('mousemove', stopIfInteractive);
         el.addEventListener('touchstart', stopIfInteractive, { passive: true });
         el.addEventListener('pointerdown', stopIfInteractive);
       });
 
+      const syncCurrentPage = (explicitIdx?: number) => {
+        const idx =
+          typeof explicitIdx === 'number' ? explicitIdx : flip.getCurrentPageIndex();
+        if (typeof idx === 'number') {
+          onFlipRef.current?.(idx);
+        }
+      };
+
       flip.on('flip', (e: { data: unknown }) => {
         if (typeof e.data === 'number') {
-          onFlipRef.current?.(e.data);
+          syncCurrentPage(e.data);
+        } else {
+          syncCurrentPage();
+        }
+      });
+
+      flip.on('changeState', (e: { data: unknown }) => {
+        if (e.data === 'read') {
+          syncCurrentPage();
         }
       });
 
       flipInstanceRef.current = flip;
+      syncCurrentPage(flip.getCurrentPageIndex());
 
       return () => {
-        pageElements.forEach((el) => {
+        elements.forEach((el) => {
           el.removeEventListener('mousedown', stopIfInteractive);
           el.removeEventListener('mousemove', stopIfInteractive);
           el.removeEventListener('touchstart', stopIfInteractive);
           el.removeEventListener('pointerdown', stopIfInteractive);
         });
         flip.off('flip');
+        flip.off('changeState');
         try {
           flip.destroy();
         } catch {

@@ -48,8 +48,6 @@ export const CHAPTERS: CollectionChapter[] = [
 
 /**
  * Product catalogue.
- * NOTE: Prices below are realistic placeholder INR (₹) values until final
- * product pricing and additional studio photography are provided.
  */
 export const PRODUCTS: Product[] = [
   {
@@ -59,7 +57,6 @@ export const PRODUCTS: Product[] = [
     name: 'Always There Envelope Card',
     subtitle: 'Four miniature crimson envelopes on deckle-edge paper',
     price: 349,
-    isPlaceholderPrice: true,
     shortDescription:
       'Textured cotton card holding four tiny crimson envelopes, each sealed with a crisp white heart and space for secret notes.',
     fullDescription:
@@ -82,7 +79,6 @@ export const PRODUCTS: Product[] = [
     name: 'Pink Gingham Ribbon Card',
     subtitle: 'Playful pastel gingham with a real crimson satin bow',
     price: 299,
-    isPlaceholderPrice: true,
     shortDescription:
       'A sweet handmade pink gingham card finished with a hand-tied crimson satin ribbon bow and custom "for you" lettering.',
     fullDescription:
@@ -104,7 +100,6 @@ export const PRODUCTS: Product[] = [
     name: 'A Little Book of Our Memories',
     subtitle: 'Black & kraft scrapbook album with ribbon & heart bunting',
     price: 899,
-    isPlaceholderPrice: true,
     shortDescription:
       'Hand-bound black and kraft memory album tied with a crimson satin bow, miniature heart bunting, and polaroid corners.',
     fullDescription:
@@ -126,7 +121,6 @@ export const PRODUCTS: Product[] = [
     name: "Sister's Keepsake Photo Card",
     subtitle: 'Grid-paper handmade card with mini polaroid frames',
     price: 399,
-    isPlaceholderPrice: true,
     shortDescription:
       'Nostalgic grid-paper card crafted for sisters and best friends, featuring layered polaroid frames and heartfelt calligraphy.',
     fullDescription:
@@ -147,7 +141,6 @@ export const PRODUCTS: Product[] = [
     name: 'Heartfelt DIY Surprise Box',
     subtitle: 'Curated craft kit with wooden hearts, twine & mini letters',
     price: 699,
-    isPlaceholderPrice: true,
     shortDescription:
       'A kraft & blush keepsake box filled with wooden heart cutouts, folded love-letter envelopes, jute twine, and gold-foil seals.',
     fullDescription:
@@ -169,7 +162,6 @@ export const PRODUCTS: Product[] = [
     name: 'Wax-Sealed Letter Trio',
     subtitle: 'Deckled cotton stationery with crimson & gold wax seals',
     price: 449,
-    isPlaceholderPrice: true,
     shortDescription:
       'Three hand-torn cotton letter sheets paired with kraft envelopes and botanical crimson & gold wax seals.',
     fullDescription:
