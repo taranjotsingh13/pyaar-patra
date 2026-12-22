@@ -134,6 +134,12 @@ export const BagPage: React.FC<BagPageProps> = ({
                       <span className="truncate">{item.variant.label}</span>
                       <span className="shrink-0">{formatINR(unitPrice)} each</span>
                     </div>
+                    {item.selectedBoxItems && item.selectedBoxItems.length > 0 && (
+                      <p className="text-[11px] text-[#5C3A35] line-clamp-1 mt-0.5">
+                        <span className="font-medium text-[#3A2320]">Inside box:</span>{' '}
+                        {item.selectedBoxItems.join(', ')}
+                      </p>
+                    )}
                     {item.customNote && (
                       <p className="text-[11px] italic text-[#A62639] truncate mt-0.5">
                         Note: “{item.customNote}”

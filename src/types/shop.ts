@@ -20,6 +20,7 @@ export interface Product {
   craftingTime: string;
   badge?: string;
   customizableNote?: boolean;
+  boxOptions?: string[];
 }
 
 export interface CollectionChapter {
@@ -32,11 +33,12 @@ export interface CollectionChapter {
 }
 
 export interface CartItem {
-  key: string; // productId + variantId + customNote
+  key: string; // productId + variantId + customNote + boxItems
   product: Product;
   variant: ProductVariant;
   quantity: number;
   customNote?: string;
+  selectedBoxItems?: string[];
 }
 
 export interface ShippingDetails {

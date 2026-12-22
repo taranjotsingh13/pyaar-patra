@@ -171,8 +171,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ pageNumber, side }) 
       ...list.map(
         (i) =>
           `• ${i.product.name} (${i.variant.label}) × ${i.quantity}${
-            i.customNote ? ` [Note: ${i.customNote}]` : ''
-          }`
+            i.selectedBoxItems?.length ? ` [Box: ${i.selectedBoxItems.join(', ')}]` : ''
+          }${i.customNote ? ` [Note: ${i.customNote}]` : ''}`
       ),
       `Total (incl. shipping): ${formatINR(orderTotal)}`,
       `Name: ${details.fullName}`,
@@ -235,6 +235,23 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ pageNumber, side }) 
               <span className="font-medium text-[#3A2320]">
                 {isDmRequest ? 'Instagram DM / COD Request' : 'Razorpay (Verified)'}
               </span>
+            </div>
+            <div className="pt-1.5 border-t border-[#3A2320]/10">
+              <p className="text-[11px] uppercase tracking-wider text-[#684944]">Items</p>
+              <ul className="mt-1 space-y-1 text-[11px] text-[#3A2320]">
+                {lastOrder.items.map((item) => (
+                  <li key={item.key}>
+                    <span className="font-medium">
+                      {item.product.name} ({item.variant.label}) × {item.quantity}
+                    </span>
+                    {item.selectedBoxItems?.length ? (
+                      <span className="block text-[#5C3A35]">
+                        Inside box: {item.selectedBoxItems.join(', ')}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
             </div>
             <div className="pt-1.5 border-t border-[#3A2320]/10">
               <p className="text-[11px] uppercase tracking-wider text-[#684944]">Shipping To</p>

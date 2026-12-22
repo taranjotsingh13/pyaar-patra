@@ -16,7 +16,13 @@ interface CartContextValue {
   lastOrder: OrderRecord | null;
   lastAnnouncement: string;
   bagPulseKey: number;
-  addToCart: (product: Product, variant: ProductVariant, quantity?: number, customNote?: string) => void;
+  addToCart: (
+    product: Product,
+    variant: ProductVariant,
+    quantity?: number,
+    customNote?: string,
+    selectedBoxItems?: string[]
+  ) => void;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
@@ -70,10 +76,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [items]);
 
   const addToCart = useCallback(
-    (product: Product, variant: ProductVariant, quantity = 1, customNote?: string) => {
+    (
+      product: Product,
+      variant: ProductVariant,
+      quantity = 1,
+      customNote?: string,
+      selectedBoxItems?: string[]
+    ) => {
       const safeQty = Math.max(1, Math.floor(quantity));
       const cleanNote = customNote?.trim() || '';
-      const key = `${product.id}__${variant.id}__${cleanNote}`;
+      const cleanBoxItems = selectedBoxItems?.length
+        ? [...selectedBoxItems].sort()
+        : [];
+      const key = `${product.id}__${variant.id}__${cleanNote}__${cleanBoxItems.join(',')}`;
 
       setItems((prev) => {
         const existing = prev.find((i) => i.key === key);
@@ -90,6 +105,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             variant,
             quantity: safeQty,
             customNote: cleanNote || undefined,
+            selectedBoxItems: cleanBoxItems.length > 0 ? cleanBoxItems : undefined,
           },
         ];
       });

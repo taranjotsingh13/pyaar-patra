@@ -233,8 +233,8 @@ export const MobileOrderSheet: React.FC<MobileOrderSheetProps> = ({
       ...list.map(
         (i) =>
           `• ${i.product.name} (${i.variant.label}) × ${i.quantity}${
-            i.customNote ? ` [Note: ${i.customNote}]` : ''
-          }`
+            i.selectedBoxItems?.length ? ` [Box: ${i.selectedBoxItems.join(', ')}]` : ''
+          }${i.customNote ? ` [Note: ${i.customNote}]` : ''}`
       ),
       `Total (incl. shipping): ${formatINR(orderTotal)}`,
       `Name: ${details.fullName}`,
@@ -368,6 +368,23 @@ export const MobileOrderSheet: React.FC<MobileOrderSheetProps> = ({
                         ? 'Instagram DM / COD Request'
                         : 'Razorpay (Verified)'}
                     </span>
+                  </div>
+                  <div className="pt-2 border-t border-[#3A2320]/10">
+                    <p className="text-xs uppercase tracking-wider text-[#684944]">Items</p>
+                    <ul className="mt-1 space-y-1 text-xs text-[#3A2320]">
+                      {lastOrder.items.map((item) => (
+                        <li key={item.key}>
+                          <span className="font-medium">
+                            {item.product.name} ({item.variant.label}) × {item.quantity}
+                          </span>
+                          {item.selectedBoxItems?.length ? (
+                            <span className="block text-[#5C3A35]">
+                              Inside box: {item.selectedBoxItems.join(', ')}
+                            </span>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                   <div className="pt-2 border-t border-[#3A2320]/10">
                     <p className="text-xs uppercase tracking-wider text-[#684944]">Shipping To</p>
@@ -513,6 +530,12 @@ export const MobileOrderSheet: React.FC<MobileOrderSheetProps> = ({
                             <p className="text-xs text-[#684944]">
                               {item.variant.label} • {formatINR(unitPrice)} each
                             </p>
+                            {item.selectedBoxItems && item.selectedBoxItems.length > 0 && (
+                              <p className="text-xs text-[#5C3A35] mt-0.5 leading-snug">
+                                <span className="font-medium text-[#3A2320]">Inside box:</span>{' '}
+                                {item.selectedBoxItems.join(', ')}
+                              </p>
+                            )}
                             {item.customNote && (
                               <p className="text-xs italic text-[#A62639] truncate mt-0.5">
                                 Note: “{item.customNote}”

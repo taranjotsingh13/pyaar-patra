@@ -154,6 +154,12 @@ export const PRODUCTS: Product[] = [
     craftingTime: '2–4 days handmade',
     badge: 'DIY Favorite',
     customizableNote: true,
+    boxOptions: [
+      'Handmade Mini Card',
+      'Wooden Heart Cutouts',
+      'Polaroid Prints',
+      'Jute Twine & Wax Seals',
+    ],
   },
   {
     id: 'wax-sealed-letter-set',
@@ -174,6 +180,63 @@ export const PRODUCTS: Product[] = [
     dimensions: 'Set of 3 A5 Sheets + Envelopes',
     craftingTime: '1–2 days handmade',
     customizableNote: true,
+  },
+  {
+    id: 'custom-curated-gift-box',
+    slug: 'custom-curated-gift-box',
+    chapterId: 'diy-surprises',
+    name: 'Custom Curated Gift Hamper',
+    subtitle: 'Build-your-own keepsake box with cards, earrings & perfume',
+    price: 1199,
+    shortDescription:
+      'Choose what goes inside your handmade gift box—pair a handwritten card with earrings, mini perfume, polaroids, or chocolates.',
+    fullDescription:
+      'A bespoke Pyaarpatra gift hamper tailored to the person you are celebrating. Pick your favourite combination of handmade love-letter cards, delicate earrings, pocket perfume, polaroid prints, and sweet treats, all nestled in shredded kraft and tied with satin ribbon.',
+    images: ['./images/diy-surprise-box.jpg', './images/editorial-studio.jpg'],
+    variants: [
+      { id: 'blush-ivory', label: 'Blush & Ivory Box', colorHex: '#E8B4B8' },
+      { id: 'crimson-velvet', label: 'Crimson Ribbon', colorHex: '#A62639', priceDelta: 100 },
+    ],
+    dimensions: '24 cm × 18 cm × 8 cm Hamper Box',
+    craftingTime: '3–4 days handmade',
+    badge: 'Build Your Box',
+    customizableNote: true,
+    boxOptions: [
+      'Handmade Love Card',
+      'Jhumka / Stud Earrings',
+      'Mini Pocket Perfume',
+      'Polaroid Prints (4)',
+      'Satin Scrunchie',
+      'Chocolates',
+    ],
+  },
+  {
+    id: 'blush-keepsake-fragrance-box',
+    slug: 'blush-keepsake-fragrance-box',
+    chapterId: 'diy-surprises',
+    name: 'Blush Keepsake & Fragrance Box',
+    subtitle: 'Pocket perfume, delicate earrings & a wax-sealed note',
+    price: 949,
+    shortDescription:
+      'A romantic mini hamper featuring a pocket perfume vial, dainty gold earrings, and a handwritten wax-sealed card.',
+    fullDescription:
+      'Designed for birthdays, anniversaries, and thoughtful surprises. Includes a travel-friendly pocket perfume, a pair of dainty handcrafted earrings, and a cotton-paper card sealed in crimson wax—plus your choice of extra keepsake touches inside.',
+    images: ['./images/editorial-studio.jpg', './images/gingham-bow-card.jpg'],
+    variants: [
+      { id: 'rose-gold', label: 'Rose & Gold', colorHex: '#E8B4B8' },
+      { id: 'vanilla-kraft', label: 'Vanilla & Kraft', colorHex: '#C59B5F' },
+    ],
+    dimensions: '18 cm × 14 cm × 6 cm Gift Box',
+    craftingTime: '2–3 days handmade',
+    badge: 'New',
+    customizableNote: true,
+    boxOptions: [
+      'Mini Pocket Perfume',
+      'Gold Stud Earrings',
+      'Wax-Sealed Mini Card',
+      'Dried Rose Petals',
+      'Handwritten Promise Scroll',
+    ],
   },
 ];
 

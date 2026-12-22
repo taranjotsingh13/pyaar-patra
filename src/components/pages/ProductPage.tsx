@@ -28,7 +28,13 @@ export const ProductPage: React.FC<ProductPageProps> = ({
   const activePrice = product.price + (selectedVariant.priceDelta ?? 0);
 
   const handleAdd = () => {
-    addToCart(product, selectedVariant, 1);
+    addToCart(
+      product,
+      selectedVariant,
+      1,
+      undefined,
+      product.boxOptions ? product.boxOptions.slice(0, 2) : undefined
+    );
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1400);
   };

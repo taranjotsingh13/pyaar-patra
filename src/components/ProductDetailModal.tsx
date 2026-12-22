@@ -25,6 +25,9 @@ const ProductDetailBody: React.FC<{
   );
   const [quantity, setQuantity] = useState(1);
   const [customNote, setCustomNote] = useState('');
+  const [selectedBoxItems, setSelectedBoxItems] = useState<string[]>(() =>
+    product.boxOptions ? product.boxOptions.slice(0, 2) : []
+  );
   const [addedFeedback, setAddedFeedback] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -46,14 +49,32 @@ const ProductDetailBody: React.FC<{
 
   const activePrice = product.price + (selectedVariant.priceDelta ?? 0);
 
+  const toggleBoxItem = (item: string) => {
+    setSelectedBoxItems((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
+    );
+  };
+
   const handleAddToBag = () => {
-    addToCart(product, selectedVariant, quantity, customNote);
+    addToCart(
+      product,
+      selectedVariant,
+      quantity,
+      customNote,
+      product.boxOptions ? selectedBoxItems : undefined
+    );
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1500);
   };
 
   const handleBuyNow = () => {
-    addToCart(product, selectedVariant, quantity, customNote);
+    addToCart(
+      product,
+      selectedVariant,
+      quantity,
+      customNote,
+      product.boxOptions ? selectedBoxItems : undefined
+    );
     onClose();
     onBuyNow();
   };
@@ -201,6 +222,36 @@ const ProductDetailBody: React.FC<{
                 })}
               </div>
             </div>
+
+            {/* Box Contents Selector */}
+            {product.boxOptions && product.boxOptions.length > 0 && (
+              <div className="mt-4">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#684944] mb-1.5">
+                  What would you like inside this box?
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {product.boxOptions.map((option) => {
+                    const checked = selectedBoxItems.includes(option);
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => toggleBoxItem(option)}
+                        aria-pressed={checked}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639] ${
+                          checked
+                            ? 'bg-[#A62639]/12 text-[#8C1D2D] border-[#A62639] font-medium'
+                            : 'bg-white/75 text-[#3A2320] border-[#3A2320]/15 hover:border-[#A62639]/40'
+                        }`}
+                      >
+                        {checked && <Check className="w-3 h-3 shrink-0" />}
+                        <span>{option}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Custom Note */}
             {product.customizableNote && (
