@@ -1,10 +1,11 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CartProvider } from './context/CartContext';
 import { CoverScreen } from './components/CoverScreen';
 import { PassportBook } from './components/PassportBook';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { AccessibleCatalogDrawer } from './components/AccessibleCatalogDrawer';
+import { MobileOrderSheet } from './components/MobileOrderSheet';
 import type { Product, ProductVariant } from './types/shop';
 import { soundEngine } from './utils/sound';
 
@@ -15,6 +16,20 @@ export function App() {
     variant: ProductVariant;
   } | null>(null);
   const [catalogOpen, setCatalogOpen] = useState(false);
+  const [mobileOrderSheet, setMobileOrderSheet] = useState<{
+    open: boolean;
+    step: 'bag' | 'checkout';
+  }>({ open: false, step: 'bag' });
+
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const jumpToPageFnRef = useRef<(pageIdx: number) => void>(() => {});
   const [bookNavInfo, setBookNavInfo] = useState<{
@@ -54,9 +69,24 @@ export function App() {
     setInspected({ product, variant });
   }, []);
 
+  const handleOpenOrderFlow = useCallback(
+    (preferredStep: 'bag' | 'checkout' = 'bag') => {
+      if (isMobile) {
+        setMobileOrderSheet({ open: true, step: preferredStep });
+      } else {
+        jumpToPageFnRef.current(
+          preferredStep === 'checkout'
+            ? bookNavInfo.bagPageIndex + 1
+            : bookNavInfo.bagPageIndex
+        );
+      }
+    },
+    [isMobile, bookNavInfo.bagPageIndex]
+  );
+
   const handleBuyNowFromModal = useCallback(() => {
-    jumpToPageFnRef.current(bookNavInfo.bagPageIndex);
-  }, [bookNavInfo.bagPageIndex]);
+    handleOpenOrderFlow('checkout');
+  }, [handleOpenOrderFlow]);
 
   const handleJumpToPage = useCallback((idx: number) => {
     jumpToPageFnRef.current(idx);
@@ -88,6 +118,7 @@ export function App() {
               onReturnToCover={handleReturnToCover}
               onInspectProduct={handleInspectProduct}
               onOpenCatalogIndex={() => setCatalogOpen(true)}
+              onOpenMobileOrder={handleOpenOrderFlow}
               registerJumpHelpers={registerJumpHelpers}
             />
           </motion.div>
@@ -106,8 +137,16 @@ export function App() {
         onClose={() => setCatalogOpen(false)}
         onInspectProduct={handleInspectProduct}
         onJumpToPage={handleJumpToPage}
+        onOpenBag={() => handleOpenOrderFlow('bag')}
         productPageMap={bookNavInfo.productPageMap}
         bagPageIndex={bookNavInfo.bagPageIndex}
+      />
+
+      <MobileOrderSheet
+        open={mobileOrderSheet.open}
+        initialStep={mobileOrderSheet.step}
+        onClose={() => setMobileOrderSheet((s) => ({ ...s, open: false }))}
+        onBrowseChapters={() => jumpToPageFnRef.current(2)}
       />
     </CartProvider>
   );

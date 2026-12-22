@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  ArrowRight,
   BookOpen,
   ChevronLeft,
   ChevronRight,
@@ -10,7 +11,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { FlipBook, type FlipBookApi } from './FlipBook';
-import { CHAPTERS, PRODUCTS } from '../data/catalog';
+import { CHAPTERS, PRODUCTS, formatINR } from '../data/catalog';
 import type { Product, ProductVariant } from '../types/shop';
 import { useCart } from '../context/CartContext';
 import { soundEngine } from '../utils/sound';
@@ -27,6 +28,7 @@ interface PassportBookProps {
   onReturnToCover: () => void;
   onInspectProduct: (product: Product, variant: ProductVariant) => void;
   onOpenCatalogIndex: () => void;
+  onOpenMobileOrder: (step?: 'bag' | 'checkout') => void;
   registerJumpHelpers: (helpers: {
     jumpToPage: (pageIdx: number) => void;
     bagPageIndex: number;
@@ -66,10 +68,11 @@ export const PassportBook: React.FC<PassportBookProps> = ({
   onReturnToCover,
   onInspectProduct,
   onOpenCatalogIndex,
+  onOpenMobileOrder,
   registerJumpHelpers,
 }) => {
   const flipBookRef = useRef<FlipBookApi | null>(null);
-  const { totalCount, lastAnnouncement, bagPulseKey } = useCart();
+  const { totalCount, total, lastAnnouncement, bagPulseKey } = useCart();
 
   const [currentPage, setCurrentPage] = useState(0);
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
@@ -80,7 +83,17 @@ export const PassportBook: React.FC<PassportBookProps> = ({
 
   useEffect(() => {
     const onResize = () => {
-      setViewport({ width: window.innerWidth, height: window.innerHeight });
+      const activeTag = document.activeElement?.tagName?.toLowerCase();
+      const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+      setViewport((prev) => {
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        // Prevent mobile virtual keyboard from re-initializing PageFlip while typing
+        if (isTyping && nextW === prev.width) {
+          return prev;
+        }
+        return { width: nextW, height: nextH };
+      });
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
@@ -90,17 +103,20 @@ export const PassportBook: React.FC<PassportBookProps> = ({
 
   // Responsive page dimensions
   const pageSize = useMemo(() => {
-    const availableH = viewport.height - 136;
     if (isMobile) {
+      // Account for header, mobile chapter pills, optional sticky bag bar, and footer
+      const mobileChrome = totalCount > 0 ? 215 : 170;
+      const availableH = viewport.height - mobileChrome;
       const w = Math.min(viewport.width - 20, 400);
-      const h = Math.min(Math.max(availableH, 460), 610);
+      const h = Math.min(Math.max(availableH, 360), 580);
       return { width: w, height: h };
     }
+    const availableH = viewport.height - 136;
     const maxSingleWidth = Math.floor((viewport.width - 64) / 2);
     const w = Math.min(maxSingleWidth, 430);
     const h = Math.min(Math.max(availableH, 460), 590);
     return { width: w, height: h };
-  }, [isMobile, viewport]);
+  }, [isMobile, viewport, totalCount]);
 
   const jumpToPage = useCallback((pageIdx: number) => {
     try {
@@ -111,7 +127,7 @@ export const PassportBook: React.FC<PassportBookProps> = ({
   }, []);
 
   // Build 16-page structured book where every chapter starts on a left-hand page (even index)
-  const { pages, productPageMap, bagPageIndex } = useMemo(() => {
+  const { pages, chapterStartPages, productPageMap, bagPageIndex, backCoverIndex } = useMemo(() => {
     const list: React.ReactNode[] = [];
     const chapStarts: Record<string, number> = {};
     const prodMap: Record<string, number> = {};
@@ -200,7 +216,9 @@ export const PassportBook: React.FC<PassportBookProps> = ({
         <BagPage
           pageNumber={bagIdx + 1}
           side={bagIdx % 2 === 0 ? 'left' : 'right'}
-          onGoToCheckout={() => jumpToPage(checkoutIdx)}
+          onGoToCheckout={() =>
+            isMobile ? onOpenMobileOrder('checkout') : jumpToPage(checkoutIdx)
+          }
           onContinueBrowsing={() => jumpToPage(2)}
         />
       </div>
@@ -227,10 +245,12 @@ export const PassportBook: React.FC<PassportBookProps> = ({
 
     return {
       pages: list,
+      chapterStartPages: chapStarts,
       productPageMap: prodMap,
       bagPageIndex: bagIdx,
+      backCoverIndex: backIdx,
     };
-  }, [jumpToPage, onInspectProduct, onReturnToCover]);
+  }, [isMobile, jumpToPage, onInspectProduct, onOpenMobileOrder, onReturnToCover]);
 
   const totalPages = pages.length;
 
@@ -289,8 +309,17 @@ export const PassportBook: React.FC<PassportBookProps> = ({
   const isAtStart = isMobile ? currentPage === 0 : spreadLeftIdx === 0;
   const isAtEnd = isMobile ? currentPage >= totalPages - 1 : rightPageNum >= totalPages;
 
+  const mobileTabs = [
+    { label: 'Index', pageIdx: 0 },
+    ...CHAPTERS.map((c) => ({
+      label: `Ch. ${c.romanNumeral}`,
+      pageIdx: chapterStartPages[c.id] ?? 2,
+    })),
+    { label: 'Connect', pageIdx: backCoverIndex },
+  ];
+
   return (
-    <div className="min-h-dvh w-full flex flex-col justify-between bg-[#EFE5D8] relative overflow-hidden">
+    <div className="min-h-dvh w-full flex flex-col justify-between bg-[#EFE5D8] relative overflow-hidden pb-[env(safe-area-inset-bottom)]">
       {/* Ambient background */}
       <div
         aria-hidden="true"
@@ -340,7 +369,7 @@ export const PassportBook: React.FC<PassportBookProps> = ({
           <motion.button
             key={bagPulseKey}
             type="button"
-            onClick={() => jumpToPage(bagPageIndex)}
+            onClick={() => (isMobile ? onOpenMobileOrder('bag') : jumpToPage(bagPageIndex))}
             aria-label={`Open Shopping Bag (${totalCount} items)`}
             initial={bagPulseKey > 0 ? { scale: 1.08 } : false}
             animate={{ scale: 1 }}
@@ -357,6 +386,32 @@ export const PassportBook: React.FC<PassportBookProps> = ({
           </motion.button>
         </div>
       </header>
+
+      {/* Mobile Quick Chapter Pill Bar */}
+      <div className="md:hidden relative z-20 w-full px-3 py-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {mobileTabs.map((tab) => {
+          const active =
+            currentPage === tab.pageIdx ||
+            (tab.pageIdx > 0 &&
+              tab.pageIdx < backCoverIndex &&
+              currentPage >= tab.pageIdx &&
+              currentPage <= tab.pageIdx + 2);
+          return (
+            <button
+              key={tab.label}
+              type="button"
+              onClick={() => jumpToPage(tab.pageIdx)}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+                active
+                  ? 'bg-[#A62639] text-[#FAF5EE] border-[#A62639] shadow-2xs'
+                  : 'bg-[#FAF5EE]/85 text-[#3A2320] border-[#3A2320]/12'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Center 3D Book Stage */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-2 py-1">
@@ -383,8 +438,32 @@ export const PassportBook: React.FC<PassportBookProps> = ({
         </div>
       </main>
 
+      {/* Mobile Sticky Bag & Book Order Bar (shown whenever bag has items) */}
+      {isMobile && totalCount > 0 && (
+        <div className="relative z-20 px-3 pb-1.5">
+          <button
+            type="button"
+            onClick={() => onOpenMobileOrder('bag')}
+            className="w-full max-w-md mx-auto flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#3A2320] text-[#FAF5EE] shadow-lg border border-[#D4AF37]/30 cursor-pointer"
+          >
+            <div className="flex items-center gap-2 text-xs">
+              <span className="px-2 py-0.5 rounded-full bg-[#E8B4B8] text-[#3A2320] font-bold">
+                {totalCount}
+              </span>
+              <span className="font-medium">
+                {totalCount === 1 ? '1 item' : `${totalCount} items`} • {formatINR(total)}
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F2D9B3]">
+              <span>View Bag &amp; Book</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* Bottom Subtle Navigation & Progress */}
-      <footer className="relative z-20 w-full max-w-md mx-auto px-4 pb-3 pt-1 flex flex-col items-center gap-1.5">
+      <footer className="relative z-20 w-full max-w-md mx-auto px-4 pb-2.5 pt-1 flex flex-col items-center gap-1.5">
         <nav aria-label="Book page navigation" className="w-full flex items-center justify-between gap-3">
           <button
             type="button"

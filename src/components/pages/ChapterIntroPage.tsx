@@ -36,7 +36,7 @@ export const ChapterIntroPage: React.FC<ChapterIntroPageProps> = ({
         </div>
 
         {/* Framed Editorial Image */}
-        <div className="my-2 mx-auto w-full max-w-[240px] h-[150px] sm:h-[180px] rounded-2xl overflow-hidden border-4 border-white shadow-[0_12px_28px_rgba(58,35,32,0.14)] rotate-[-1deg] shrink-0 bg-[#E9DEC9]">
+        <div className="my-2 mx-auto w-full max-w-[240px] h-[135px] sm:h-[180px] rounded-2xl overflow-hidden border-4 border-white shadow-[0_12px_28px_rgba(58,35,32,0.14)] rotate-[-1deg] shrink-0 bg-[#E9DEC9]">
           <img
             src={chapter.heroImage}
             alt={chapter.title}

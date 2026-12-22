@@ -10,6 +10,7 @@ interface AccessibleCatalogDrawerProps {
   onClose: () => void;
   onInspectProduct: (product: Product, variant: ProductVariant) => void;
   onJumpToPage: (pageIndex: number) => void;
+  onOpenBag?: () => void;
   productPageMap: Record<string, number>;
   bagPageIndex: number;
 }
@@ -19,6 +20,7 @@ export const AccessibleCatalogDrawer: React.FC<AccessibleCatalogDrawerProps> = (
   onClose,
   onInspectProduct,
   onJumpToPage,
+  onOpenBag,
   productPageMap,
   bagPageIndex,
 }) => {
@@ -184,7 +186,11 @@ export const AccessibleCatalogDrawer: React.FC<AccessibleCatalogDrawerProps> = (
                 type="button"
                 onClick={() => {
                   onClose();
-                  onJumpToPage(bagPageIndex);
+                  if (onOpenBag) {
+                    onOpenBag();
+                  } else {
+                    onJumpToPage(bagPageIndex);
+                  }
                 }}
                 className="w-full py-3 px-4 rounded-full bg-[#3A2320] hover:bg-[#A62639] text-[#FAF5EE] text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
               >

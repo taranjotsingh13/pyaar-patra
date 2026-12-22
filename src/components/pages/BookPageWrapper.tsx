@@ -35,7 +35,7 @@ export const BookPageWrapper = React.forwardRef<HTMLDivElement, BookPageWrapperP
         {/* Main page content */}
         <div
           className={`relative z-10 flex-1 min-h-0 px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col ${
-            scrollable ? 'overflow-y-auto thin-scroll' : 'overflow-hidden'
+            scrollable ? 'overflow-y-auto thin-scroll' : 'overflow-y-auto md:overflow-hidden thin-scroll'
           }`}
         >
           {children}

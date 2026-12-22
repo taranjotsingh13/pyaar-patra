@@ -24,7 +24,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageNumber }) => {
         </div>
 
         {/* Editorial studio photograph */}
-        <div className="my-1.5 relative rounded-xl overflow-hidden border border-[#3A2320]/12 shadow-sm h-[125px] sm:h-[150px] w-full shrink-0 bg-[#E9DEC9]">
+        <div className="my-1.5 relative rounded-xl overflow-hidden border border-[#3A2320]/12 shadow-sm h-[115px] sm:h-[150px] w-full shrink-0 bg-[#E9DEC9]">
           <img
             src="./images/editorial-studio.jpg"
             alt="Pyaarpatra handmade stationery studio flatlay"

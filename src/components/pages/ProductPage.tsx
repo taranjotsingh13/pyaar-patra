@@ -43,7 +43,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
           {...stopFlipProps}
           onClick={() => onInspectProduct(product, selectedVariant)}
           aria-label={`View details for ${product.name}`}
-          className="relative rounded-xl overflow-hidden border border-[#3A2320]/12 shadow-sm h-[145px] sm:h-[180px] w-full shrink-0 bg-[#E9DEC9] group cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
+          className="relative rounded-xl overflow-hidden border border-[#3A2320]/12 shadow-sm h-[132px] sm:h-[180px] w-full shrink-0 bg-[#E9DEC9] group cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62639]"
         >
           <img
             src={product.images[0]}
